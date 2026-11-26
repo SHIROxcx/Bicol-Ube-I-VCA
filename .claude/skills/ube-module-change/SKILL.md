@@ -5,7 +5,7 @@ description: Use when the client asks to add, change, rename or remove a module,
 
 # Changing a module
 
-Write or adjust the test first, then touch every row that applies. Ask before removing stored data.
+Write or adjust the test first, then touch every row that applies. Ask before removing stored data. File placement: `ube-architecture-guard`. New routes and actions: `ube-authz-check`. Business rules: `ube-vca-rules`.
 
 ## Add a page
 

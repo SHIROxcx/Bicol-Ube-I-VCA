@@ -1,6 +1,6 @@
 ---
 name: ube-security-check
-description: Use when asked for a security check of the Bicol Ube I-VCA app, before real farmer data goes in, before a demo on a shared network or any deployment, and after changing sign-in, roles, routes, uploads, exports, the map or sheet importers.
+description: Use when asked for a security check, audit, hardening or penetration test of the Bicol Ube I-VCA app, before real farmer data goes in, before a demo on a shared network or any deployment, and after changing sign-in, roles, routes, uploads, exports, the map or sheet importers.
 ---
 
 # Security check for the Ube I-VCA app
@@ -56,6 +56,28 @@ Expected without sign-in: only `login`. This list hides the framework's `/up` he
 
 Known and accepted so far: the sign-in page lists user IDs, so anyone who can open it can lock an office for 30 minutes. Shared office accounts mean the audit log names an office, not a person.
 
-## 7. Review the change itself
+## 7. Probe it (full audit or penetration-style test)
+
+Only the local instance, never another host even if given an address. Use the test database and server from `ube-run`, so accounts and records you break are throwaway. No load or denial-of-service tests. No new attack tools.
+
+| Area | Try | Expect |
+|---|---|---|
+| Escalation | as viewer and editor, call every admin route and each Livewire action | 403 |
+| Other office's data | score another office's session by changing `sessionId` | 403 |
+| Sign-in | 6th attempt in a minute; 10 failures | throttled; locked |
+| Sessions | deactivate or reset an account that is signed in elsewhere | that session ends |
+| Uploads | wrong type, broken or huge GeoJSON | refused, nothing saved |
+| Injection | `<script>`, `=HYPERLINK()`, `' OR 1=1` in sheet cells and search boxes | shown as text, neutralized in CSV |
+| Links | `javascript:` address in a sheet URL column | row error |
+| CSRF | a cross-site post without a token (`curl -H "Sec-Fetch-Site: cross-site"`) | 419 |
+
+## 8. Review the change itself
 
 For uncommitted or branch changes, also run `/security-review`, and `/code-review` for correctness.
+
+## Report
+
+| # | Severity | Finding | Where | How it could be used | Fix |
+|---|---|---|---|---|---|
+
+**Critical:** personal data or account takeover reachable by a guest or viewer. **High:** privilege escalation, missing brute-force limit, unsafe production setting. **Medium:** missing defence in depth, information leak. **Low:** hygiene. Say whether each was confirmed by a probe or found by reading code, and end with what to fix first. Fix only after approval, one finding at a time, each with a test that proves it closed.
