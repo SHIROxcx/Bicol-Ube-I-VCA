@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Services\Sheets\CsvSheetReader;
 use App\Services\Sheets\GoogleSheetReader;
 use App\Services\Sheets\SheetReader;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -18,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        // Production is HTTPS only, with cookies that never travel over plain HTTP.
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
+            config(['session.secure' => true]);
+        }
     }
 }

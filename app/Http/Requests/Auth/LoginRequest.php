@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
-use Illuminate\Auth\Events\Lockout;
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Models\User;
+use App\Support\Audit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -12,75 +12,69 @@ use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
+            'username' => ['required', 'string', 'max:60'],
+            'password' => ['required', 'string', 'max:200'],
         ];
     }
 
     /**
-     * Attempt to authenticate the request's credentials.
+     * Five attempts a minute per account and address; ten straight failures lock the account.
      *
      * @throws ValidationException
      */
     public function authenticate(): void
     {
-        $this->ensureIsNotRateLimited();
+        $key = Str::transliterate(Str::lower($this->string('username')).'|'.$this->ip());
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            $this->refuse('Too many sign-in attempts. Try again in '.RateLimiter::availableIn($key).' seconds.');
+        }
+        RateLimiter::hit($key, 60);
 
-            throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
-            ]);
+        $account = User::where('username', $this->input('username'))->first();
+
+        if ($account?->isLocked()) {
+            $this->refuse('This account is temporarily locked. Try again later or ask the I-PLAN administrator.');
         }
 
-        RateLimiter::clear($this->throttleKey());
+        if (! Auth::attempt([...$this->only('username', 'password'), 'is_active' => true])) {
+            Audit::log('login_failed', 'Failed sign-in for '.$this->input('username'), $account);
+            if ($account) {
+                $this->countFailure($account);
+            }
+            $this->refuse('The user ID or passcode is incorrect.');
+        }
+
+        RateLimiter::clear($key);
+        $this->user()->update(['failed_logins' => 0, 'locked_until' => null, 'last_login_at' => now()]);
+        Audit::log('login', 'Signed in', $this->user());
     }
 
-    /**
-     * Ensure the login request is not rate limited.
-     *
-     * @throws ValidationException
-     */
-    public function ensureIsNotRateLimited(): void
+    private function countFailure(User $account): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        $failures = $account->failed_logins + 1;
+
+        if ($failures < config('ivca.login.lock_after')) {
+            $account->update(['failed_logins' => $failures]);
+
             return;
         }
 
-        event(new Lockout($this));
-
-        $seconds = RateLimiter::availableIn($this->throttleKey());
-
-        throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
-        ]);
+        $minutes = config('ivca.login.lock_minutes');
+        $account->update(['failed_logins' => 0, 'locked_until' => now()->addMinutes($minutes)]);
+        Audit::log('lockout', "Account {$account->username} locked for {$minutes} minutes", $account);
     }
 
-    /**
-     * Get the rate limiting throttle key for the request.
-     */
-    public function throttleKey(): string
+    private function refuse(string $message): never
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        throw ValidationException::withMessages(['username' => $message]);
     }
 }
