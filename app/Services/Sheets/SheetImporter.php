@@ -2,6 +2,8 @@
 
 namespace App\Services\Sheets;
 
+use App\Models\SheetModel;
+
 interface SheetImporter
 {
     /** The sheet tab this importer reads. */
@@ -16,6 +18,6 @@ interface SheetImporter
     /** The column holding the record ID (the same name in the database). */
     public function uniqueKey(): string;
 
-    /** @return class-string<\App\Models\SheetModel> */
+    /** @return class-string<SheetModel> */
     public function model(): string;
 }

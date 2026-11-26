@@ -48,6 +48,8 @@ class MasterlistImporter extends BaseImporter
 
     public function prepare(SheetRow $row): void
     {
+        // Other tabs refer to records by this ID, so keep one spelling.
+        $row->values['record_id'] = strtoupper((string) $row->values['record_id']);
         if (isset($row->values['priority'])) {
             $row->values['priority'] = strtolower((string) $row->values['priority']);
         }

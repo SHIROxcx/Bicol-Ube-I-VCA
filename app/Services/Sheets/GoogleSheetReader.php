@@ -4,6 +4,7 @@ namespace App\Services\Sheets;
 
 use Carbon\CarbonImmutable;
 use Google\Client;
+use Google\Service\Exception;
 use Google\Service\Sheets;
 use RuntimeException;
 
@@ -58,6 +59,16 @@ class GoogleSheetReader implements SheetReader
             $this->service = new Sheets($client);
         }
 
-        return $this->service->spreadsheets_values->get($this->spreadsheetId, "'{$tab}'", $options)->getValues() ?? [];
+        try {
+            return $this->service->spreadsheets_values->get($this->spreadsheetId, "'{$tab}'", $options)->getValues() ?? [];
+        } catch (Exception $e) {
+            report($e);
+            throw new RuntimeException(match ($e->getCode()) {
+                400 => "Google could not find the tab {$tab}.",
+                403 => 'Google refused access. Share the sheet (Viewer) with the service account email.',
+                404 => 'Google could not find the spreadsheet. Check GOOGLE_SHEET_ID.',
+                default => 'Google Sheets could not be read; see the application log.',
+            });
+        }
     }
 }

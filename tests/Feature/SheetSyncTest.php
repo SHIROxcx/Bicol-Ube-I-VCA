@@ -11,6 +11,7 @@ use App\Models\Setting;
 use App\Models\SyncRun;
 use App\Models\TwgEvent;
 use App\Models\User;
+use App\Services\CostingService;
 use App\Services\Sheets\CsvSheetReader;
 use App\Services\Sheets\GoogleSheetReader;
 use App\Services\Sheets\SheetReader;
@@ -164,8 +165,8 @@ it('keeps product forms with several parents and warns about unknown ones', func
 });
 
 it('does not touch cost scenarios saved in the app', function () {
-    CostScenario::create(['origin' => 'app', 'name' => 'Mine', ...App\Services\CostingService::DEFAULTS]);
-    $row = ['scenario_id' => 'SC-1', 'name' => 'Sheet', ...App\Services\CostingService::DEFAULTS];
+    CostScenario::create(['origin' => 'app', 'name' => 'Mine', ...CostingService::DEFAULTS]);
+    $row = ['scenario_id' => 'SC-1', 'name' => 'Sheet', ...CostingService::DEFAULTS];
 
     syncTabs(['CostScenarios' => [$row]]);
     syncTabs(['CostScenarios' => [[...$row, 'scenario_id' => 'SC-2']]]);
@@ -206,3 +207,9 @@ it('turns Google cells into precise numbers, percent text and ISO dates', functi
     'number with unit format' => [15, '15 MT', 15],
     'text' => ['Albay', 'Albay', 'Albay'],
 ]);
+
+it('stores record IDs in capitals so links between tabs match', function () {
+    syncTabs(['Masterlist' => [producer(['record_id' => 'p001'])]]);
+
+    expect(Actor::pluck('record_id')->all())->toBe(['P001']);
+});

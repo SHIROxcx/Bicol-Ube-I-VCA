@@ -138,7 +138,7 @@ class SheetSync
 
                 if (! $row->failed()) {
                     try {
-                        $totals['rows_changed'] += $this->save($model, [$keyColumn => $key], $attributes, $number);
+                        $totals['rows_changed'] += $this->save($model, [$keyColumn => (string) $row->values[$keyColumn]], $attributes, $number);
                         $totals['rows_upserted']++;
                     } catch (QueryException $e) {
                         report($e);

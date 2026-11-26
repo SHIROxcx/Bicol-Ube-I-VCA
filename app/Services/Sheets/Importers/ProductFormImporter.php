@@ -39,6 +39,7 @@ class ProductFormImporter extends BaseImporter
 
     public function prepare(SheetRow $row): void
     {
+        $row->values['form_id'] = strtoupper((string) $row->values['form_id']);
         if (isset($row->values['tier'])) {
             $row->values['tier'] = strtolower((string) $row->values['tier']);
         }
