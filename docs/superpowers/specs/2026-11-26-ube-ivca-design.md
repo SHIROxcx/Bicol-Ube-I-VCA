@@ -1,6 +1,18 @@
-# Bicol Ube I-VCA web app: design (DRAFT, awaiting your OK)
+# Bicol Ube I-VCA web app: design
 
-Date: 26 November 2026. Nothing has been built or installed.
+Date: 26 November 2026.
+
+## Decisions after review (these override anything below)
+
+1. Laravel 13, Livewire 4, `pest-plugin-laravel`: approved.
+2. **WAMP and MySQL**, including production for now. No Docker, Sail or PostGIS. Spatial queries use MySQL functions on planar geometry (x = longitude).
+3. **One shared account per office**, signing in as in the prototype (office list, user ID, passcode).
+4. Roles not decided; section 8 is implemented as proposed and is one list in `database/seeders/OfficeSeeder.php`.
+5. No deployment yet. Goal: a working app to adjust, add or remove modules as the client asks.
+6. Not answered, so the proposals were used: sheet columns as in section 6; no phone numbers; vision and target year seeded as 2028.
+7. The 78 records will follow.
+
+Built: sections 6–10, except the webhook, CI and deployment steps. Run steps are in `README.md`.
 
 ## 1. Intent
 
