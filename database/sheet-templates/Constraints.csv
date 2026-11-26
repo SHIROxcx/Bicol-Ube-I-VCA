@@ -1,0 +1,13 @@
+code,segment,constraint,opportunity,market,income,resilience,feasibility,tier,lead_office
+C1,Production & Planting,Limited quality planting materials & outside sourcing,Local community nurseries using minisett & hardened tissue culture,5,5,4,4,Immediate,HVCDP / Research
+C2,Production & Planting,Unverified cultivar identity (Kinampay vs local/white),"Documented provenance & buyer sample testing (Pilar, Baao)",5,4,3,5,Immediate,Research / AMAD
+C3,Production & Planting,"Crop establishment losses, wilt & El Niño / typhoon risks",Climate-resilient techno-demos & staggered planting calendars,4,5,5,4,Immediate,HVCDP / AMIA
+C4,Market Access,Fragmented & seasonal backyard supply,F2C2 clustering & monthly marketable harvest calendar,5,4,3,4,Immediate,AMAD / HVCDP
+C5,Market Access,Unconfirmed buyer contracts & formulation-specific demand,Written specs & small commercial trial with 4C Agri Farm + leads,5,5,3,5,Immediate,AMAD / I-PLAN
+C6,Market Access,Uncertain channel margins & 10-month working capital cycle,Verified Cost & Return / RFP budgets & ACPC/LBP credit linkage,4,5,3,4,Immediate,I-PLAN / AMAD
+C7,Postharvest & Processing,Unmeasured handling losses & island freight costs,Trace representative lots & improve low-cost grading/handling,4,4,3,4,Enabling,HVCDP / AMAD
+C8,Postharvest & Processing,"Unverified local processing readiness (San Jose, Pili 8 MT/day)",Audit existing facilities & toll-processing before new capex,4,4,3,3,Conditional,AMAD / Engineering
+C9,Postharvest & Processing,Unassessed FDA/BAFS food safety & compliance capacity,Align viable processors with PNS/FDA 24:2010 & LTO checklists,4,3,3,3,Enabling,AMAD / DOST / FDA
+C10,Info & Coordination,Inconsistent baseline (RSBSA 108.73 ha vs PSA 35.14 ha),"Shared, deduplicated six-province baseline & KII verification",4,3,4,5,Immediate,PMED / HVCDP
+C11,Info & Coordination,Unknown regional processing volume (PSA SUA blank),"Direct Bicol processor survey on inputs, recovery & throughput",4,3,3,4,Immediate,I-PLAN / AMAD
+C12,Info & Coordination,Coordination & FY 2027 vs FY 2028 funding sequence,"TWG Special Order aligning ₱300M NEP, USDA grant & FY 2028 proposals",4,4,4,5,Immediate,DA-RFO 5 / I-PLAN

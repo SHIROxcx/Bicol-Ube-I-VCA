@@ -1,0 +1,10 @@
+form_id,tier,icon,title,parent_form_id,connector_label,description
+PF-01,fresh,🍠,Fresh Whole Ube,,"Sorting, grading & cleaning","Immediate product discussed on Nov 4 (₱65–70/kg farmgate reference for deep-purple, purple & rainbow ube)."
+PF-02,semi,🔪,"Peeled, Sliced or Grated Ube",PF-01,Peeling & cutting,"Minimally prepared raw ingredient for local processors, halaya makers, and downstream freezing or drying."
+PF-03,semi,🥣,Cooked Mashed Ube / Puree,PF-02,Cooking & mashing,"Steamed/boiled mash used directly by bakeries, dessert makers, or frozen for institutional supply."
+PF-04,semi,🧊,Frozen Ube Pieces / Puree,"PF-02,PF-03",Preparation & freezing,Cold-chain ingredient extending shelf life for year-round bakery and ice-cream manufacturing.
+PF-05,semi,🟣,Dried & Milled Ube Powder / Flour,PF-02,"Pretreatment, drying & milling","Distinguish 100% pure ube powder from flavored/colored blends; San Jose, Pili facility (8 MT/day) to audit."
+PF-06,processed,🫙,Ube Halaya / Jam,PF-03,Formulation & cooking,Governed by PNS/FDA 24:2010; sold as retail finished product or used as bakery filling.
+PF-07,processed,🥐,Bakery Products & Native Delicacies,"PF-03,PF-04,PF-05,PF-06",Baking & filling application,Largest domestic commercial application (~32.1% revenue share in CMI commercial benchmark).
+PF-08,processed,🍨,Ice Cream & Frozen Desserts,"PF-04,PF-05",Dairy / dessert formulation,Major industrial off-taker channel (30-ton processing threshold noted by AMAD).
+PF-09,processed,🧋,Beverage & Dessert Mixes,PF-05,Dry blending & packaging,"Instant milk-tea, latte, and dessert mixes; verify actual fresh-tuber equivalent per formulation."

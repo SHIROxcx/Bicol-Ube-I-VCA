@@ -1,0 +1,2 @@
+scenario_id,name,setts,stakes,inputs,labor,postharvest,gross_yield_kg,loss_pct,farmgate_price,cons_added,cons_price,proc_added,proc_price
+SC-BASE,Prototype baseline,65000,35000,24000,78000,18000,10000,20,65,12,95,48,185
