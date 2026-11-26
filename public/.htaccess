@@ -1,3 +1,6 @@
+# Re-opens this folder; the project root denies everything (see ../.htaccess).
+Require all granted
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

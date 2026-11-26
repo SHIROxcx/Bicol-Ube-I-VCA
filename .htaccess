@@ -1,0 +1,3 @@
+# This project sits inside WAMP's web root. Nothing here may be served except public/,
+# which grants access again in its own .htaccess. Keeps .env, logs and data private.
+Require all denied
