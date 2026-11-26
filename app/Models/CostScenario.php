@@ -7,7 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CostScenario extends SheetModel
 {
-    protected $casts = ['stress' => 'boolean', 'synced_at' => 'datetime'];
+    protected $casts = [
+        'setts' => 'float', 'stakes' => 'float', 'inputs' => 'float', 'labor' => 'float', 'postharvest' => 'float',
+        'gross_yield_kg' => 'float', 'loss_pct' => 'float', 'farmgate_price' => 'float', 'cons_added' => 'float',
+        'cons_price' => 'float', 'proc_added' => 'float', 'proc_price' => 'float', 'stress' => 'boolean', 'synced_at' => 'datetime',
+    ];
 
     /** The twelve costing inputs as numbers, keyed like CostingService::DEFAULTS. */
     public function inputValues(): array
