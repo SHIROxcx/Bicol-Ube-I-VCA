@@ -30,8 +30,8 @@
             </x-card>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <x-card class="lg:col-span-7" title="Six-Province Baseline & Field Validation Status" subtitle="Area and volume from the baseline tab; profiles counted from the masterlist">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <x-card class="xl:col-span-7" title="Six-Province Baseline & Field Validation Status" subtitle="Area and volume from the baseline tab; profiles counted from the masterlist">
                 <div class="overflow-x-auto">
                     <table class="vca-table">
                         <thead>
@@ -58,7 +58,7 @@
                 </div>
             </x-card>
 
-            <div class="lg:col-span-5 space-y-6">
+            <div class="xl:col-span-5 space-y-6">
                 <x-card title="Evidence Stages">
                     <div class="h-48">
                         <canvas data-chart="{{ $stages->toJson() }}" role="img" aria-label="Records by evidence stage: {{ $stages->map(fn ($c, $s) => "$s $c")->join(', ') }}"></canvas>

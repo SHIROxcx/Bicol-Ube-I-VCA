@@ -98,7 +98,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
                 <p class="flex items-center gap-2 text-xs font-semibold text-ube-700 uppercase tracking-wider">
-                    <span>DA-RFO 5 Regional Stakeholder Reference</span><span aria-hidden="true">•</span><span>{{ $current[1] }}</span>
+                    <span class="hidden sm:inline">DA-RFO 5 Regional Stakeholder Reference</span><span class="hidden sm:inline" aria-hidden="true">•</span><span>{{ $current[1] }}</span>
                 </p>
                 <h1 class="text-2xl font-extrabold text-slate-900 mt-0.5">{{ $current[2] }}</h1>
                 <p class="text-xs text-slate-500 mt-1">

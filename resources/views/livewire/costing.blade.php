@@ -4,8 +4,8 @@
     $groups = [array_slice($labels, 0, 8, true), array_slice($labels, 8, null, true)];
     $colours = ['bg-emerald-600', 'bg-blue-600', 'bg-ube-600'];
 @endphp
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <div class="lg:col-span-5 space-y-5">
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+    <div class="xl:col-span-5 space-y-5">
         <x-card title="Farm & Channel Cost Input (1 Hectare)" subtitle="Per-cycle ube budget (10-month crop)">
             <x-slot:actions><button type="button" wire:click="resetDefaults" class="text-xs font-semibold text-ube-700 hover:underline">Reset baseline</button></x-slot:actions>
             @foreach ($groups as $g => $fields)
@@ -49,8 +49,8 @@
         </x-card>
     </div>
 
-    <div class="lg:col-span-7 space-y-5" aria-live="polite">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div class="xl:col-span-7 space-y-5" aria-live="polite">
+        <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 2xl:grid-cols-4 gap-3">
             @foreach ([
                 ['Saleable Output', number_format($result['saleable_kg']).' kg', true],
                 ['Break-Even Price', $peso($result['break_even']).'/kg', true],
