@@ -1,0 +1,14 @@
+@config "../../tailwind.dashboard.config.js";
+
+/* Inter, served from this app (the prototype loaded it from Google). */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/InterVariable.woff2') format('woff2');
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

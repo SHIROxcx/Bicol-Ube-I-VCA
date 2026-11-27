@@ -1,7 +1,7 @@
 event_id,start_date,end_date,title,lead_office,status,details
 EV-01,"Nov 26, 2026",,Inception Meeting & Draft Special Order Presentation,HVCDP + PRDP I-PLAN,Upcoming,"PMED Conf. Room, DA-RFO 5"
-EV-02,"Dec 1–18, 2026",,Secondary Data Reconciliation & Initial Buyer/Facility Audits,PMED + AMAD,Scheduled,PMED (PSA 2021–2025) + AMAD (4C Agri Farm & San Jose Facility)
-EV-03,Jan – Feb 2027,,"Six-Province KIIs, Costing Surveys & Island Site Validations",I-PLAN + HVCDP + P/MLGUs,Planned,"Priority: Masbate, Catanduanes, Cam. Norte"
-EV-04,March 2027,,Complete Full Draft VCA (Sections 1–11) & Financial Annexes,I-PLAN,Milestone,"I-PLAN consolidates all chapters, maps & RFP waterfall tables"
-EV-05,April 2027,,Regional Stakeholder Validation Workshop,DA-RFO 5,Milestone,"DA-RFO 5 convenes TWG, growers, buyers & LGUs to rank C1–C12"
-EV-06,May 2027,,Final Release of Bicol Ube Regional Reference VCA v1.0,DA-RFO 5 / HVCDP / I-PLAN / RAFIS,Release,No DA Central NOL required
+EV-02,"Dec 1–18, 2026",,Secondary Data Reconciliation & Initial Buyer/Facility Audits,PMED (PSA 2021–2025) + AMAD (4C Agri Farm & San Jose Facility),Scheduled,
+EV-03,Jan – Feb 2027,,"Six-Province KIIs, Costing Surveys & Island Site Validations","I-PLAN + HVCDP + P/MLGUs (Priority: Masbate, Catanduanes, Cam. Norte)",Planned,
+EV-04,March 2027,,Complete Full Draft VCA (Sections 1–11) & Financial Annexes,"I-PLAN consolidates all chapters, maps & RFP waterfall tables",Milestone,
+EV-05,April 2027,,Regional Stakeholder Validation Workshop,"DA-RFO 5 convenes TWG, growers, buyers & LGUs to rank C1–C12",Milestone,
+EV-06,May 2027,,Final Release of Bicol Ube Regional Reference VCA v1.0,DA-RFO 5 / HVCDP / I-PLAN / RAFIS (No DA Central NOL required),Release,

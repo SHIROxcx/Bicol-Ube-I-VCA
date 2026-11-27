@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActorController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MapController;
 use App\Http\Controllers\OverviewController;
 use App\Http\Controllers\PageController;
@@ -14,7 +15,10 @@ use Illuminate\Support\Facades\Route;
 require __DIR__.'/auth.php';
 
 Route::middleware('auth')->group(function () {
-    Route::get('/', OverviewController::class)->name('overview');
+    // The dashboard is a replica of the prototype. The older per-module pages stay reachable by address.
+    Route::get('/', DashboardController::class)->name('overview');
+    Route::get('/export/snapshot', [DashboardController::class, 'export'])->middleware('can:data.export')->name('export.snapshot');
+    Route::get('/overview', OverviewController::class)->name('overview.classic');
     Route::get('/sections', [PageController::class, 'sections'])->name('sections');
     Route::get('/product-forms', [PageController::class, 'productForms'])->name('product-forms');
     Route::livewire('/costing', Costing::class)->name('costing');

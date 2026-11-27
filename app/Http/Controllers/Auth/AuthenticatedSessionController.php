@@ -25,7 +25,7 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
         $request->session()->regenerate();
 
-        return redirect()->intended(route('overview', absolute: false));
+        return redirect()->intended(route('overview', absolute: false))->with('signed_in', true);
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -35,6 +35,6 @@ class AuthenticatedSessionController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('status', 'Signed out.');
+        return redirect()->route('login')->with('status', 'Signed out of TWG session.');
     }
 }

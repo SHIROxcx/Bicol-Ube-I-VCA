@@ -29,7 +29,7 @@ beforeEach(function () {
 it('shows every module to every role', function (string $office, string $url) {
     $this->actingAs(account($office))->get($url)->assertOk();
 })->with(['iplan', 'hvcdp', 'plgu'])->with([
-    '/', '/sections', '/product-forms', '/product-forms?node=PF-04', '/costing', '/masterlist', '/profiles', '/actors/P004',
+    '/', '/overview', '/sections', '/product-forms', '/product-forms?node=PF-04', '/costing', '/masterlist', '/profiles', '/actors/P004',
     '/constraints', '/vision', '/references', '/calendar', '/map',
 ]);
 
@@ -43,7 +43,7 @@ it('shows every module on an empty database', function (string $url) {
 })->with(['/', '/sections', '/product-forms', '/costing', '/masterlist', '/profiles', '/constraints', '/vision', '/calendar', '/map']);
 
 it('computes the overview from the database', function () {
-    $this->actingAs(account())->get('/')->assertOk()
+    $this->actingAs(account())->get('/overview')->assertOk()
         ->assertSeeInOrder(['Masterlist Entries', '20', '7 Buyer', '9 Producer', '4 Earlier Lead'])
         ->assertSee('38%') // average of the eleven section percentages
         ->assertSee('Interregional Supply')

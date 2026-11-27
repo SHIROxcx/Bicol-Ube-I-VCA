@@ -7,6 +7,12 @@ description: Use when the client asks to add, change, rename or remove a module,
 
 Write or adjust the test first, then touch every row that applies. Ask before removing stored data. File placement: `ube-architecture-guard`. New routes and actions: `ube-authz-check`. Business rules: `ube-vca-rules`.
 
+## The main screen
+
+The main screen is a replica of the prototype: markup in `resources/views/dashboard.blade.php`, behaviour in `resources/js/dashboard.js`, data from `DashboardController` (field names as in the prototype). Change a tab there. Keep it looking like the prototype and add nothing the user did not ask for. Buttons use `data-click`; text written as HTML goes through the `html` tag. Styles come from `tailwind.dashboard.config.js`.
+
+The sections below describe the earlier per-module pages, which still exist but are not linked.
+
 ## Add a page
 
 1. Route inside the `auth` group in `routes/web.php`.

@@ -22,6 +22,13 @@ document.addEventListener('submit', (e) => {
 // Sign-in page: show the user ID of the chosen office
 const office = document.querySelector('[data-user-id-source]');
 office?.addEventListener('change', () => (document.getElementById('user-id').value = office.value));
+document.querySelectorAll('[data-pick-office]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+        office.value = chip.dataset.pickOffice;
+        office.dispatchEvent(new Event('change'));
+        document.getElementById('password').focus();
+    });
+});
 
 // Copy buttons
 document.querySelectorAll('[data-copy]').forEach((button) => {

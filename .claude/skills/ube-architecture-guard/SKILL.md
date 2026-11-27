@@ -9,6 +9,7 @@ Find the kind of file below, open its nearest sibling and follow that style. If 
 
 | What | Where |
 |---|---|
+| Main screen (replica of the prototype) | `resources/views/dashboard.blade.php`, `resources/js/dashboard.js`, `DashboardController` |
 | Read-only page from sheet data | method in `app/Http/Controllers/PageController.php` |
 | Module with its own actions | `app/Http/Controllers/{Thing}Controller.php` |
 | Interactive page | `app/Livewire/{Thing}.php` + `resources/views/livewire/{thing}.blade.php` |

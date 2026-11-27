@@ -43,6 +43,14 @@ php artisan schedule:work
 php artisan queue:work
 ```
 
+## The screen you see
+
+The main screen is a replica of the TWG prototype: `resources/views/dashboard.blade.php` and `resources/js/dashboard.js`, filled with database records by `DashboardController`.
+
+- **Adding or editing on screen is not saved.** A reload brings the database records back. Saving is still to be built.
+- Some overview text (PSA baseline, lead buyer, province table, MC1–MC4) is fixed, as in the prototype.
+- The earlier per-module pages still open by address (`/overview`, `/masterlist`, `/map`, `/admin/users`, `/admin/sync`), but the main screen does not link to them.
+
 ## Accounts and roles
 
 | Office | User ID | Role |
