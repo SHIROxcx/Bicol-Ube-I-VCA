@@ -39,7 +39,6 @@ Find the kind of file below, open its nearest sibling and follow that style. If 
 ## Known deviations (do not copy)
 
 - The app layout queries `SyncRun` inside Blade.
-- `OverviewController` assembles the province table itself.
 - `MapController::index` computes clusters and flows only to list what is missing.
 
 ## Reviewing

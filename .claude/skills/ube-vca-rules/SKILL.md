@@ -12,7 +12,7 @@ Full record: `docs/superpowers/specs/2026-11-26-ube-ivca-design.md` (decisions a
 **Costing** (`CostingService`, a port of the prototype's `calculateCosting()`):
 defaults give 8,000 kg saleable, ₱27.50/kg break-even, ₱300,000 net, 136.4% return; profit share 38.5 / 18.5 / 43.1%. The −20% stress applies to yield and farmgate price (6,400 kg, ₱34.38, ₱112,800, 51.3%). Blank yield counts as 1, saleable is at least 1, rounding is JavaScript's. Loss is 0–80%.
 
-**Ranking** (`RankingService`): total of market, income, resilience and feasibility (each 1–5); tied totals share a rank (1, 1, 1, 4). Sheet scores are official. Scoring sessions live in the app and never change the sheet.
+**Ranking** (`RankingService`): total of market, income, resilience and feasibility (each 1–5); tied totals share a rank (1, 1, 1, 4). Sheet scores are official. Scoring sessions live in the app and never change the sheet. Scores entered on the main screen go to a session named "Main screen" that belongs to the office; the main screen shows that office's scores over the sheet's, and other offices still see the sheet's.
 
 **Evidence:** Reported Lead, Discussion Held, Field Verified, Sample Tested, Projected. "KII verified" is a separate badge and never changes the stage.
 

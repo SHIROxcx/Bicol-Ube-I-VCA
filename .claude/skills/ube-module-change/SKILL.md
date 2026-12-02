@@ -9,9 +9,9 @@ Write or adjust the test first, then touch every row that applies. Ask before re
 
 ## The main screen
 
-The main screen is a replica of the prototype: markup in `resources/views/dashboard.blade.php`, behaviour in `resources/js/dashboard.js`, data from `DashboardController` (field names as in the prototype). Change a tab there. Keep it looking like the prototype and add nothing the user did not ask for. Buttons use `data-click`; text written as HTML goes through the `html` tag. Styles come from `tailwind.dashboard.config.js`.
+The main screen is a replica of the prototype: markup in `resources/views/dashboard.blade.php`, behaviour in `resources/js/dashboard.js`, data from `DashboardController` (field names as in the prototype). Change a tab there. Keep it looking like the prototype and add nothing the user did not ask for. The Overview tab (province table, baseline, lead buyer, channels) is built from the sheet tabs and masterlist in `DashboardController::overview()`; do not type figures into the view. Only constraint scores and costing scenarios are saved from this screen (`dashboard.score`, `dashboard.scenario`); every other edit on it lasts until reload, because the rest belongs to the sheet. Buttons use `data-click`; text written as HTML goes through the `html` tag. Styles come from `tailwind.dashboard.config.js`.
 
-The sections below describe the earlier per-module pages, which still exist but are not linked.
+The sidebar links to the pages that open on their own screen (Maps, Sync Runs & Errors, Accounts & Offices, Audit Log, Change Passcode), shown by the same permissions as the classic menu; a new page of that kind needs a row in that list in `dashboard.blade.php` as well as in `$pages`. Script addresses come from `data.urls`, never typed as `/path`, so the app also works in the WAMP sub-folder. The sections below describe the earlier per-module pages, which stay reachable by address and through those links.
 
 ## Add a page
 
