@@ -2,6 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\CostScenario;
+use App\Models\User;
+use App\Support\Audit;
+
 /** Port of calculateCosting() from the prototype dashboard, keeping its fallbacks and rounding. */
 class CostingService
 {
@@ -64,5 +68,36 @@ class CostingService
             'rows' => $rows,
             'total' => ['added' => $unitCost + $consAdded + $procAdded, 'sell' => $procPrice, 'profit' => $totalProfit],
         ];
+    }
+
+    /** Rules for saving a scenario, shared by the costing page and the main screen (`name` and `inputs.*`). */
+    public static function scenarioRules(): array
+    {
+        $keys = array_keys(self::DEFAULTS);
+
+        return [
+            'name' => ['required', 'string', 'max:100'],
+            ...array_combine(array_map(fn ($k) => "inputs.{$k}", $keys), array_fill(0, count($keys), ['required', 'numeric', 'between:0,999999999'])),
+            'inputs.loss_pct' => ['required', 'numeric', 'between:0,80'],
+        ];
+    }
+
+    public static function scenarioAttributes(): array
+    {
+        return collect(self::LABELS)->mapWithKeys(fn ($label, $k) => ["inputs.{$k}" => $label])->all();
+    }
+
+    /** Stores the inputs as an app scenario for the user's office and logs it. Inputs must already be validated. */
+    public function saveScenario(array $inputs, bool $stress, string $name, User $by): CostScenario
+    {
+        $scenario = CostScenario::create([
+            ...array_intersect_key($inputs, self::DEFAULTS),
+            'origin' => 'app', 'name' => $name, 'stress' => $stress, 'office_id' => $by->office_id, 'created_by' => $by->id,
+        ]);
+
+        $result = $this->calculate($scenario->inputValues(), $stress);
+        Audit::log('scenario', sprintf('Saved costing scenario "%s" (break-even ₱%s/kg, net ₱%s)', $name, number_format($result['break_even'], 2), number_format($result['net_income'])), $scenario, causer: $by);
+
+        return $scenario;
     }
 }

@@ -112,14 +112,14 @@ The Google connection has not yet been tested against a real sheet.
 ## Maps
 
 - Actors appear once the masterlist has `latitude` and `longitude`. Others are listed under **Missing location**.
-- Boundaries (GeoJSON, WGS84, with PSGC codes) are loaded from a file you supply:
+- Boundaries (GeoJSON, WGS84, with PSGC codes) are loaded once with the command below. Region V files (6 provinces, 114 towns and cities, source and license in `database/map-data/NOTICE.md`) are included:
 
   ```bash
-  php artisan map:import-boundaries provinces.geojson province --code=ADM1_PCODE --name=ADM1_EN --prefix=PH05
-  php artisan map:import-boundaries towns.geojson municipality --code=ADM3_PCODE --name=ADM3_EN --province=ADM2_EN --prefix=PH05
+  php artisan map:import-boundaries database/map-data/region5-provinces.geojson province --code=adm2_psgc --name=adm2_en
+  php artisan map:import-boundaries database/map-data/region5-municipalities.geojson municipality --code=adm3_psgc --name=adm3_en --province=province_name
   ```
 
-  Property names differ between sources; check the file first.
+  To use another file, check its property names first; they differ between sources.
 - Hazard layers are polygon GeoJSON uploaded on the Maps page. WAMP limits uploads to 2 MB by default: raise `upload_max_filesize` and `post_max_size` in the PHP settings (the app accepts up to 10 MB).
 - Map tiles come from OpenStreetMap, so the map needs internet access.
 

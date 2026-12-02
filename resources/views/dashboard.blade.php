@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>Bicol Ube I-VCA | Internal TWG Database &amp; Command Center</title>
   @vite(['resources/css/dashboard.css', 'resources/js/dashboard.js'])
 </head>
@@ -100,6 +101,24 @@
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
             VCA &amp; Harvest Calendar
           </button>
+
+          {{-- Pages that open on their own screen. Same labels, permissions and icons as the classic menu. --}}
+          <div class="pt-3 mt-3 border-t border-slate-800 space-y-1">
+            @foreach ([
+              ['map', 'Maps', null, 'M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7'],
+              ['admin.sync', 'Sync Runs & Errors', 'sync.errors', 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15'],
+              ['admin.users', 'Accounts & Offices', 'users.manage', 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197'],
+              ['admin.audit', 'Audit Log', 'audit.view', 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'],
+              ['password.change', 'Change Passcode', null, 'M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z'],
+            ] as [$page, $label, $permission, $icon])
+              @if (! $permission || auth()->user()->can($permission))
+              <a href="{{ route($page) }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}"/></svg>
+                {{ $label }}
+              </a>
+              @endif
+            @endforeach
+          </div>
         </nav>
       </div>
 
@@ -151,6 +170,15 @@
 
       <!-- ==================== TAB 1: OVERVIEW ==================== -->
       <div id="tab-overview" class="tab-panel space-y-6">
+        @php
+          $o = $data['overview'];
+          $b = $o['baseline'];
+          $lead = $o['leadBuyer'];
+          $price = $lead['price'] ?? '—';
+          $baselineLine = ($b['psa_area_ha'] > 0 ? number_format($b['psa_area_ha'], 2).' ha harvested vs. ' : '')
+            .number_format($b['rsbsa_ha'], 2).' ha RSBSA'
+            .($b['rsbsa_farmers'] > 0 ? ' ('.number_format($b['rsbsa_farmers']).' farmers)' : '');
+        @endphp
         <!-- KPI Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
@@ -164,20 +192,20 @@
 
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500 uppercase">PSA 2025 Baseline</span>
+              <span class="text-xs font-semibold text-slate-500 uppercase">{{ trim('PSA '.$b['year'].' Baseline') }}</span>
               <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">To Reconcile</span>
             </div>
-            <p class="text-3xl font-extrabold text-slate-900 mt-2">113.21 <span class="text-base font-semibold text-slate-500">MT</span></p>
-            <p class="text-xs text-slate-500 mt-1">35.14 ha harvested vs. 108.73 ha RSBSA (631 farmers)</p>
+            <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ number_format($b['psa_volume_mt'], 2) }} <span class="text-base font-semibold text-slate-500">MT</span></p>
+            <p class="text-xs text-slate-500 mt-1">{{ $baselineLine }}</p>
           </div>
 
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-slate-500 uppercase">Lead Buyer Reference</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">4C Agri Farm</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800" title="{{ $lead['org'] ?? '' }}">{{ $lead['short'] ?? 'None yet' }}</span>
             </div>
-            <p class="text-3xl font-extrabold text-slate-900 mt-2">₱65–70<span class="text-base font-semibold text-slate-500">/kg</span></p>
-            <p class="text-xs text-slate-500 mt-1">40–50 MT/mo stated • Mixed purple/rainbow</p>
+            <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ Str::before($price, '/') }}<span class="text-base font-semibold text-slate-500">{{ str_contains($price, '/') ? '/'.Str::after($price, '/') : '' }}</span></p>
+            <p class="text-xs text-slate-500 mt-1">{{ $lead ? collect([$lead['volume'] ? $lead['volume'].' stated' : null, $lead['variety']])->filter()->implode(' • ') : 'Mark a buyer as priority in the sheet' }}</p>
           </div>
 
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
@@ -197,7 +225,7 @@
             <div class="flex items-center justify-between mb-4">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">Six-Province Baseline &amp; Field Validation Status</h3>
-                <p class="text-xs text-slate-500">RSBSA (Jul 2026) vs. PSA (2025) vs. Nov 4 Profiles — highlights Jan–Feb 2027 KII gaps</p>
+                <p class="text-xs text-slate-500">RSBSA{{ $b['rsbsa_as_of'] ? ' ('.$b['rsbsa_as_of'].')' : '' }} vs. PSA{{ $b['year'] ? ' ('.$b['year'].')' : '' }} vs. producer profiles — highlights Jan–Feb 2027 KII gaps</p>
               </div>
               <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Region V</span>
             </div>
@@ -208,53 +236,31 @@
                     <th class="py-2.5 pr-3">Province</th>
                     <th class="py-2.5 px-2 text-right">RSBSA (ha)</th>
                     <th class="py-2.5 px-2 text-right">PSA 2025 (MT)</th>
-                    <th class="py-2.5 px-2 text-right">Nov 4 Profiles</th>
+                    <th class="py-2.5 px-2 text-right">Producer Profiles</th>
                     <th class="py-2.5 pl-2">Field Status</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  <tr>
-                    <td class="py-2.5 pr-3 font-semibold text-slate-800">Albay</td>
-                    <td class="py-2.5 px-2 text-right font-mono">4.30</td>
-                    <td class="py-2.5 px-2 text-right font-mono">54.66</td>
-                    <td class="py-2.5 px-2 text-right font-semibold text-ube-700">7</td>
-                    <td class="py-2.5 pl-2"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Profiled • KII Next</span></td>
+                  @foreach ($o['provinces'] as $p)
+                  @php
+                    // No producer profile yet marks a gap; a gap that holds most of the RSBSA area is the priority one.
+                    $gap = $p['profiles'] === 0;
+                    $dominant = $gap && $b['rsbsa_ha'] > 0 && ($p['rsbsa_ha'] ?? 0) / $b['rsbsa_ha'] > 0.5;
+                    $badge = match (true) {
+                      str_starts_with($p['status'], 'Profiled') => 'bg-emerald-100 text-emerald-800',
+                      str_starts_with($p['status'], 'Sample') => 'bg-blue-100 text-blue-800',
+                      str_starts_with($p['status'], 'Priority') => 'bg-rose-100 text-rose-800',
+                      default => 'bg-amber-100 text-amber-800',
+                    };
+                  @endphp
+                  <tr @class(['bg-amber-50/50' => $gap])>
+                    <td class="py-2.5 pr-3 font-semibold text-slate-800">{{ $p['name'] }}</td>
+                    <td @class(['py-2.5 px-2 text-right font-mono', 'font-bold text-amber-800' => $dominant])>{{ $p['rsbsa_ha'] !== null ? number_format($p['rsbsa_ha'], 2) : '—' }}</td>
+                    <td class="py-2.5 px-2 text-right font-mono">{{ $p['psa_volume_mt'] !== null ? number_format($p['psa_volume_mt'], 2) : '—' }}</td>
+                    <td @class(['py-2.5 px-2 text-right font-semibold', 'text-rose-600' => $gap, 'text-ube-700' => ! $gap])>{{ $p['profiles'] }}</td>
+                    <td class="py-2.5 pl-2"><span class="px-2 py-0.5 rounded-full font-semibold {{ $badge }}">{{ $p['status'] }}</span></td>
                   </tr>
-                  <tr>
-                    <td class="py-2.5 pr-3 font-semibold text-slate-800">Camarines Sur</td>
-                    <td class="py-2.5 px-2 text-right font-mono">2.36</td>
-                    <td class="py-2.5 px-2 text-right font-mono">33.10</td>
-                    <td class="py-2.5 px-2 text-right font-semibold text-ube-700">16</td>
-                    <td class="py-2.5 pl-2"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Profiled • KII Next</span></td>
-                  </tr>
-                  <tr>
-                    <td class="py-2.5 pr-3 font-semibold text-slate-800">Sorsogon</td>
-                    <td class="py-2.5 px-2 text-right font-mono">2.48</td>
-                    <td class="py-2.5 px-2 text-right font-mono">3.05</td>
-                    <td class="py-2.5 px-2 text-right font-semibold text-ube-700">2</td>
-                    <td class="py-2.5 pl-2"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">Sample Verified</span></td>
-                  </tr>
-                  <tr class="bg-amber-50/50">
-                    <td class="py-2.5 pr-3 font-semibold text-slate-800">Masbate</td>
-                    <td class="py-2.5 px-2 text-right font-mono font-bold text-amber-800">97.19</td>
-                    <td class="py-2.5 px-2 text-right font-mono">21.89</td>
-                    <td class="py-2.5 px-2 text-right font-semibold text-rose-600">0</td>
-                    <td class="py-2.5 pl-2"><span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold">Priority Gap (89% Area)</span></td>
-                  </tr>
-                  <tr class="bg-amber-50/50">
-                    <td class="py-2.5 pr-3 font-semibold text-slate-800">Catanduanes</td>
-                    <td class="py-2.5 px-2 text-right font-mono">1.70</td>
-                    <td class="py-2.5 px-2 text-right font-mono">0.51</td>
-                    <td class="py-2.5 px-2 text-right font-semibold text-rose-600">0</td>
-                    <td class="py-2.5 pl-2"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Island KII Needed</span></td>
-                  </tr>
-                  <tr class="bg-amber-50/50">
-                    <td class="py-2.5 pr-3 font-semibold text-slate-800">Camarines Norte</td>
-                    <td class="py-2.5 px-2 text-right font-mono">0.70</td>
-                    <td class="py-2.5 px-2 text-right font-mono">—</td>
-                    <td class="py-2.5 px-2 text-right font-semibold text-rose-600">0</td>
-                    <td class="py-2.5 pl-2"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Baseline Gap</span></td>
-                  </tr>
+                  @endforeach
                 </tbody>
               </table>
             </div>
@@ -265,34 +271,25 @@
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
               <h3 class="text-sm font-bold text-slate-900 mb-3">Indicative Marketing Channels (MC1–MC4)</h3>
               <div class="space-y-2.5 text-xs">
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                @forelse ($o['channels'] as $ch)
+                @php
+                  $look = match ($ch['status']) {
+                    'Active Lead' => ['bg-ube-50 border border-ube-200', 'text-ube-900', 'text-ube-700', 'bg-ube-600 text-white'],
+                    'Conditional' => ['bg-amber-50/70 border border-amber-200 border-dashed', 'text-amber-900', 'text-amber-800/80', 'bg-amber-200 text-amber-900'],
+                    'To Audit' => ['bg-slate-50 border border-slate-200', 'text-slate-800', 'text-slate-500', 'bg-amber-100 text-amber-800'],
+                    default => ['bg-slate-50 border border-slate-200', 'text-slate-800', 'text-slate-500', 'bg-slate-200 text-slate-700'],
+                  };
+                @endphp
+                <div class="p-3 rounded-xl flex justify-between items-center {{ $look[0] }}">
                   <div>
-                    <p class="font-bold text-slate-800">MC1: Local Fresh Market</p>
-                    <p class="text-slate-500">Grower → Local Trader/Retailer → Bicol Households</p>
+                    <p class="font-bold {{ $look[1] }}">{{ $ch['code'] }}: {{ $ch['name'] }}</p>
+                    <p class="{{ $look[2] }}">{{ $ch['route'] }}</p>
                   </div>
-                  <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold shrink-0">Reported</span>
+                  @if ($ch['status'])<span class="px-2 py-0.5 rounded-full font-semibold shrink-0 {{ $look[3] }}">{{ $ch['status'] }}</span>@endif
                 </div>
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
-                  <div>
-                    <p class="font-bold text-slate-800">MC2: Bicol Processing</p>
-                    <p class="text-slate-500">San Jose, Pili Facility (8 MT/day unverified) &amp; local halaya</p>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold shrink-0">To Audit</span>
-                </div>
-                <div class="p-3 rounded-xl bg-ube-50 border border-ube-200 flex justify-between items-center">
-                  <div>
-                    <p class="font-bold text-ube-900">MC3: Interregional Supply</p>
-                    <p class="text-ube-700">4C Agri Farm (Nueva Ecija) + 13 Directory Leads</p>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-full bg-ube-600 text-white font-semibold shrink-0">Active Lead</span>
-                </div>
-                <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 border-dashed flex justify-between items-center">
-                  <div>
-                    <p class="font-bold text-amber-900">MC4: Processed Export</p>
-                    <p class="text-amber-800/80">Conditional • Subject to BPI Raw-Ube Export Suspension</p>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 font-semibold shrink-0">Conditional</span>
-                </div>
+                @empty
+                <p class="text-slate-400">No channels in the sheet yet.</p>
+                @endforelse
               </div>
             </div>
 
@@ -582,7 +579,9 @@
                 <input id="stress-test-toggle" type="checkbox" class="rounded border-rose-300 text-rose-600 focus:ring-rose-500" />
                 Apply -20% Price &amp; Yield Stress Test
               </label>
+              @can('scenarios.save')
               <button data-click="saveCostScenario" class="px-3.5 py-2 rounded-xl bg-ube-700 hover:bg-ube-800 text-white text-xs font-semibold transition">Save to TWG Log</button>
+              @endcan
             </div>
           </div>
 

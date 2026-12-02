@@ -106,6 +106,8 @@ it('leaves an ambiguous number blank, keeps the text and warns', function () {
     $actor = Actor::sole();
     expect($actor->est_volume_mt)->toBeNull()->and($actor->est_volume_mt_raw)->toBe('4–8 MT')
         ->and($run->status)->toBe('success')->and($run->errors()->sole()->severity)->toBe('warning');
+    // The message names the typed text and the unit, so whoever fixes the sheet knows what to type.
+    expect($run->errors()->sole()->message)->toContain('"4–8 MT"')->toContain('"mt"');
 });
 
 it('checks coordinates against the Region V or Luzon box', function (array $row, bool $accepted) {

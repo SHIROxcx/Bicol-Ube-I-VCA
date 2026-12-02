@@ -1,6 +1,21 @@
-// Ported from the prototype. The data now comes from the database; changes made on screen
-// are kept only until the page is reloaded (saving them is still to be built).
+// Ported from the prototype. The data comes from the database. Constraint scores and costing scenarios
+// are saved on the server; every other change made on screen lasts only until the page is reloaded,
+// because the rest of the data belongs to the Google Sheet.
 const data = JSON.parse(document.getElementById('vca-data').dataset.json);
+
+// Rejects with the server's message so the caller can show it.
+async function post(url, body) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+    body: JSON.stringify(body)
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.message || `Not saved (error ${response.status}).`);
+  }
+  return response.json();
+}
 const currentOffice = data.office;
 let activeCategoryFilter = 'ALL';
 
@@ -295,7 +310,7 @@ function renderConstraints() {
         </td>
         ${['market', 'income', 'resilience', 'feasibility'].map(field => html`
           <td class="py-3 px-1 text-center">
-            <input type="number" min="1" max="5" value="${c[field]}" data-change="updateConstraintScore" data-id="${c.id}" data-field="${field}" class="w-12 text-center rounded-lg border border-slate-300 py-1 font-mono font-bold text-slate-800 focus:border-ube-600 focus:outline-none" />
+            <input type="number" min="1" max="5" value="${c[field]}" ${data.can.score ? '' : 'disabled'} aria-label="${c.id} ${field}" data-change="updateConstraintScore" data-id="${c.id}" data-field="${field}" class="w-12 text-center rounded-lg border border-slate-300 py-1 font-mono font-bold text-slate-800 focus:border-ube-600 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500" />
           </td>
         `)}
         <td class="py-3 px-2 text-center font-mono font-extrabold text-sm text-ube-800">${c.total}</td>
@@ -311,8 +326,15 @@ function renderConstraints() {
 function updateConstraintScore(id, field, val) {
   const item = constraintsList.find(c => c.id === id);
   if (!item) return;
+  const before = item[field];
   item[field] = Math.min(5, Math.max(1, Number(val) || 1));
   renderConstraints();
+  if (item.local) return; // a row added on screen is not in the sheet, so there is nothing to save it against
+  post(data.urls.score, { constraint: id, criterion: field, score: item[field] }).catch((error) => {
+    item[field] = before;
+    renderConstraints();
+    showToast(error.message, 'error');
+  });
 }
 
 function sortConstraintsByScore() {
@@ -330,7 +352,7 @@ document.getElementById('constraint-form').addEventListener('submit', (e) => {
     segment: document.getElementById('co-segment').value,
     constraint: document.getElementById('co-constraint').value.trim(),
     opportunity: document.getElementById('co-opportunity').value.trim(),
-    market: 4, income: 4, resilience: 4, feasibility: 4,
+    market: 4, income: 4, resilience: 4, feasibility: 4, local: true,
     tier: document.getElementById('co-tier').value,
     lead: document.getElementById('co-lead').value.trim()
   });
@@ -528,11 +550,21 @@ function resetCostDefaults() {
   showToast('Costing parameters reset to baseline.', 'info');
 }
 
+const COST_FIELDS = { setts: 'cost-setts', stakes: 'cost-stakes', inputs: 'cost-inputs', labor: 'cost-labor', postharvest: 'cost-postharvest',
+  gross_yield_kg: 'cost-yield', loss_pct: 'cost-loss-pct', farmgate_price: 'cost-price',
+  cons_added: 'rfp-cons-cost', cons_price: 'rfp-cons-price', proc_added: 'rfp-proc-cost', proc_price: 'rfp-proc-price' };
+
 function saveCostScenario() {
   const be = document.getElementById('out-breakeven').textContent;
   const ni = document.getElementById('out-net-income').textContent;
-  addLog(currentOffice.id.toUpperCase(), `Saved costing scenario (Break-even: ${be}, Farm Net Income: ${ni}).`);
-  showToast('Cost & Return scenario logged to TWG workspace.', 'success');
+  // Blank stays blank, so the server rejects it instead of saving a zero nobody typed.
+  const inputs = Object.fromEntries(Object.entries(COST_FIELDS).map(([key, id]) => [key, document.getElementById(id).value]));
+  post(data.urls.scenario, { inputs, stress: document.getElementById('stress-test-toggle').checked })
+    .then(() => {
+      addLog(currentOffice.id.toUpperCase(), `Saved costing scenario (Break-even: ${be}, Farm Net Income: ${ni}).`);
+      showToast('Cost & Return scenario saved to the TWG workspace.', 'success');
+    })
+    .catch((error) => showToast(error.message, 'error'));
 }
 
 // ---------- 7. MASTERLIST FILTERING & RENDERING ----------
@@ -609,7 +641,8 @@ function renderProfiles() {
         </div>
         <p class="mt-3 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">${p.note}</p>
       </div>
-      <div class="mt-4 pt-2 flex justify-end">
+      <div class="mt-4 pt-2 flex justify-end items-center gap-4">
+        <a href="${data.urls.actor.replace('RECORD', encodeURIComponent(p.id))}" class="text-xs font-semibold text-slate-600 hover:text-ube-900">Open record →</a>
         <button data-click="markVerified" data-arg="${p.id}" class="text-xs font-semibold text-ube-700 hover:text-ube-900">✓ Mark KII Verified</button>
       </div>
     </div>

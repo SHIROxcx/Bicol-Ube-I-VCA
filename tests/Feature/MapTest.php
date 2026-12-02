@@ -76,6 +76,20 @@ it('draws flows from record positions, typed coordinates or boundary names, and 
     $this->get('/map')->assertSee('F3');
 });
 
+it('finds a city by either spelling, "Naga City" (masterlist) or "City of Naga" (official boundary names)', function () {
+    AdminBoundary::query()->getConnection()->insert(
+        'insert into admin_boundaries (psgc_code, level, name, province_name, geom) values (?, ?, ?, ?, ST_GeomFromGeoJSON(?, 2, 0))',
+        ['501702000', 'municipality', 'City of Naga', 'Camarines Sur', json_encode(square(123, 13, 124, 14)['geometry'])],
+    );
+    Flow::create(['flow_id' => 'F1', 'channel' => 'MC1', 'origin_record_id' => 'P001', 'destination_place' => 'Naga City, Camarines Sur']);
+    Flow::create(['flow_id' => 'F2', 'channel' => 'MC1', 'origin_record_id' => 'P001', 'destination_place' => 'City of Naga, Camarines Sur']);
+    Flow::create(['flow_id' => 'F3', 'channel' => 'MC1', 'origin_record_id' => 'P001', 'destination_place' => 'Naga City, Albay']);
+
+    $drawn = collect($this->actingAs(account())->getJson('/map/flows.geojson')->json('features'))->pluck('properties.flow_id')->sort()->values()->all();
+
+    expect($drawn)->toBe(['F1', 'F2']); // F3 names another province, so it stays "Missing location"
+});
+
 it('stores an uploaded hazard layer and counts the actors inside it', function () {
     $this->actingAs(account('amia'));
 

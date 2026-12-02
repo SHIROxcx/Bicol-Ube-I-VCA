@@ -18,6 +18,8 @@ Route::middleware('auth')->group(function () {
     // The dashboard is a replica of the prototype. The older per-module pages stay reachable by address.
     Route::get('/', DashboardController::class)->name('overview');
     Route::get('/export/snapshot', [DashboardController::class, 'export'])->middleware('can:data.export')->name('export.snapshot');
+    Route::post('/dashboard/scores', [DashboardController::class, 'score'])->middleware('can:constraints.score')->name('dashboard.score');
+    Route::post('/dashboard/scenarios', [DashboardController::class, 'scenario'])->middleware('can:scenarios.save')->name('dashboard.scenario');
     Route::get('/overview', OverviewController::class)->name('overview.classic');
     Route::get('/sections', [PageController::class, 'sections'])->name('sections');
     Route::get('/product-forms', [PageController::class, 'productForms'])->name('product-forms');

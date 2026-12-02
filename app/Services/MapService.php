@@ -210,8 +210,15 @@ class MapService
             return null;
         }
         [$name, $province] = array_pad(array_map('trim', explode(',', $place, 2)), 2, null);
+        // The masterlist writes "Naga City"; the official boundary names say "City of Naga".
+        $names = [$name];
+        if (preg_match('/^(.+) City$/i', $name, $m)) {
+            $names[] = "City of {$m[1]}";
+        } elseif (preg_match('/^City of (.+)$/i', $name, $m)) {
+            $names[] = "{$m[1]} City";
+        }
 
-        $row = AdminBoundary::where('name', $name)
+        $row = AdminBoundary::whereIn('name', $names)
             ->when($province, fn ($q) => $q->where(fn ($q) => $q->whereNull('province_name')->orWhere('province_name', $province)))
             ->orderByRaw("level = 'province'")
             ->selectRaw('ST_X(ST_Centroid(geom)) as lng, ST_Y(ST_Centroid(geom)) as lat')->first();

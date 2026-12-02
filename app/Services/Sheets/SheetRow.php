@@ -3,6 +3,7 @@
 namespace App\Services\Sheets;
 
 use App\Support\SheetValue;
+use Illuminate\Support\Str;
 
 /** One data row of a tab, plus the problems found in it. */
 class SheetRow
@@ -35,7 +36,8 @@ class SheetRow
     {
         $number = SheetValue::number($this->get($column), $units);
         if ($number === false) {
-            $this->warn($column, 'Not a single number with the expected unit; the field was left blank.');
+            $unit = $units ? ", optionally followed by \"{$units[0]}\"" : '';
+            $this->warn($column, sprintf('"%s" is not a single number%s (ranges and several figures cannot be read); left blank, the typed text is kept.', Str::limit((string) $this->text($column), 40), $unit));
 
             return null;
         }

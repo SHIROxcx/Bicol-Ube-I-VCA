@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Models\ConstraintScore;
 use App\Models\ScoringSession;
 use App\Models\VcaConstraint;
 use App\Services\RankingService;
@@ -38,7 +37,7 @@ class Constraints extends Component
         $this->sessionName = '';
     }
 
-    public function score(int $constraintId, string $criterion, mixed $value): void
+    public function score(int $constraintId, string $criterion, mixed $value, RankingService $ranking): void
     {
         $this->authorize('constraints.score');
         $session = ScoringSession::findOrFail($this->sessionId);
@@ -49,14 +48,7 @@ class Constraints extends Component
             'score' => ['required', 'integer', 'between:1,5'],
         ])->validate();
 
-        $constraint = VcaConstraint::findOrFail($constraintId);
-        // A first score starts from the sheet values, so the other criteria are not blank.
-        $score = ConstraintScore::firstOrNew(
-            ['scoring_session_id' => $session->id, 'constraint_id' => $constraint->id],
-            $constraint->only(VcaConstraint::CRITERIA),
-        );
-        $score->fill([$criterion => (int) $value, 'scored_by' => auth()->id()])->save();
-        Audit::log('scoring', "Scored {$constraint->code} {$criterion} = {$value} in \"{$session->name}\"", $session);
+        $ranking->saveScore($session, VcaConstraint::findOrFail($constraintId), $criterion, (int) $value, auth()->user());
     }
 
     public function render(RankingService $ranking): View

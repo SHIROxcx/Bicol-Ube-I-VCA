@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Actor;
+use App\Models\Channel;
 use App\Models\CropWindow;
 use App\Models\Goal;
 use App\Models\ProductForm;
@@ -11,8 +12,15 @@ use App\Models\Setting;
 use App\Models\SourceReference;
 use App\Models\TwgEvent;
 use App\Models\VcaConstraint;
+use App\Services\CostingService;
+use App\Services\ProvinceService;
+use App\Services\RankingService;
 use App\Support\Audit;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Spatie\Activitylog\Models\Activity;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -35,7 +43,7 @@ class DashboardController extends Controller
     public function export(Request $request): StreamedResponse
     {
         $office = $request->user()->office->name;
-        $data = collect($this->data($request))->except(['office', 'activityLog', 'justSignedIn', 'priorityIds']);
+        $data = collect($this->data($request))->except(['office', 'activityLog', 'justSignedIn', 'urls', 'can', 'priorityIds']);
         Audit::log('export', 'Exported the dashboard snapshot as JSON', null, ['rows' => count($data['masterRecords'])]);
 
         return response()->streamDownload(
@@ -45,9 +53,69 @@ class DashboardController extends Controller
         );
     }
 
+    public function __construct(private ProvinceService $provinces, private RankingService $ranking) {}
+
+    /** One criterion of one constraint, saved in the signed-in office's "Main screen" scoring session. */
+    public function score(Request $request): JsonResponse
+    {
+        $input = $request->validate([
+            'constraint' => ['required', 'string', 'max:20'],
+            'criterion' => ['required', Rule::in(VcaConstraint::CRITERIA)],
+            'score' => ['required', 'integer', 'between:1,5'],
+        ]);
+        $constraint = VcaConstraint::where('code', $input['constraint'])->firstOrFail();
+
+        $this->ranking->saveScore($this->ranking->mainScreenSession($request->user()), $constraint, $input['criterion'], (int) $input['score'], $request->user());
+
+        return response()->json(['saved' => true]);
+    }
+
+    /** The costing inputs on screen, saved as the office's scenario. The main screen has no name field, so it gets a dated one. */
+    public function scenario(Request $request, CostingService $costing): JsonResponse
+    {
+        $request->merge(['name' => $request->input('name') ?: 'Main screen — '.now()->format('M j, Y g:i A')]);
+        $input = $request->validate(CostingService::scenarioRules(), [], CostingService::scenarioAttributes());
+
+        $scenario = $costing->saveScenario($input['inputs'], $request->boolean('stress'), $input['name'], $request->user());
+
+        return response()->json(['name' => $scenario->name]);
+    }
+
+    /** What the Overview tab shows besides the totals its script counts: all of it comes from the sheet tabs and the masterlist. */
+    private function overview(Collection $actors): array
+    {
+        $coverage = $this->provinces->coverage();
+        $baselines = $coverage->pluck('baseline')->filter();
+        $sum = fn (string $column) => round((float) $baselines->sum($column), 2);
+        // The first priority buyer in the sheet is the lead buyer reference.
+        $lead = $actors->first(fn (Actor $a) => $a->type === 'Buyer' && $a->is_priority);
+
+        return [
+            'provinces' => $coverage->map(fn (array $p) => [
+                'name' => $p['name'], 'rsbsa_ha' => $p['baseline']?->rsbsa_ha, 'psa_volume_mt' => $p['baseline']?->psa_volume_mt,
+                'profiles' => $p['profiles'], 'status' => $p['status'],
+            ])->all(),
+            'baseline' => [
+                'year' => $baselines->max('psa_year'), 'rsbsa_as_of' => $baselines->first()?->rsbsa_as_of,
+                'psa_volume_mt' => $sum('psa_volume_mt'), 'psa_area_ha' => $sum('psa_area_ha'), 'rsbsa_ha' => $sum('rsbsa_ha'),
+                'rsbsa_farmers' => (int) $baselines->sum('rsbsa_farmers'),
+            ],
+            'channels' => Channel::orderBy('channel')->get()->map(fn (Channel $c) => [
+                'code' => $c->channel, 'name' => $c->name, 'route' => $c->route_description, 'status' => $c->status,
+            ])->all(),
+            'leadBuyer' => $lead ? [
+                'id' => $lead->record_id, 'org' => $lead->organization, 'short' => rtrim(Str::words($lead->organization, 3, ''), ',.'),
+                'volume' => $lead->volume_text, 'variety' => $lead->variety,
+                // There is no price column: take a quoted "₱65–70/kg" from the note, or show a dash rather than guess.
+                'price' => preg_match('/₱\s?\d[\d,.]*(?:\s?[–-]\s?\d[\d,.]*)?\s?\/\s?kg/u', (string) $lead->note, $m) ? $m[0] : '—',
+            ] : null,
+        ];
+    }
+
     private function data(Request $request): array
     {
         $office = $request->user()->office;
+        $mine = $this->ranking->mainScreenScores($request->user());
         $rows = fn (string $model) => $model::orderBy('source_row')->get();
         $forms = $rows(ProductForm::class);
         $titles = $forms->pluck('title', 'form_id');
@@ -58,6 +126,10 @@ class DashboardController extends Controller
         $data = [
             'office' => ['id' => $office->code, 'name' => $office->name, 'user' => $request->user()->username, 'role' => $office->role_label, 'lead' => $office->lead],
             'justSignedIn' => (bool) $request->session()->get('signed_in'),
+            // Full addresses from the server, so the script works when the app sits in a sub-folder (WAMP: /Bicol Ube I-VCA/public).
+            'urls' => ['score' => route('dashboard.score'), 'scenario' => route('dashboard.scenario'), 'actor' => route('actors.show', 'RECORD')],
+            // For display only: the routes check the same permissions.
+            'can' => ['score' => $request->user()->can('constraints.score'), 'scenario' => $request->user()->can('scenarios.save')],
             'vcaSections' => $rows(Section::class)->map(fn (Section $s) => [
                 'id' => $s->section_id, 'num' => $s->number, 'title' => $s->title, 'lead' => $s->lead_office,
                 'status' => $s->status, 'pct' => $s->percent, 'docUrl' => $s->google_doc_url, 'note' => $s->note,
@@ -67,9 +139,10 @@ class DashboardController extends Controller
                 'parent' => collect($f->parent_form_ids)->map(fn ($id) => $titles[$id] ?? $id)->join(', ') ?: 'Harvested & Graded Tubers',
                 'connector' => $f->connector_label, 'desc' => $f->description,
             ]),
+            // The office's own saved scores replace the sheet's; the sheet is never changed.
             'constraintsList' => $rows(VcaConstraint::class)->map(fn (VcaConstraint $c) => [
                 'id' => $c->code, 'segment' => $c->segment, 'constraint' => $c->statement, 'opportunity' => $c->opportunity,
-                ...$c->only(VcaConstraint::CRITERIA), 'tier' => $c->tier, 'lead' => $c->lead_office,
+                ...($mine->get($c->id) ?? $c)->only(VcaConstraint::CRITERIA), 'tier' => $c->tier, 'lead' => $c->lead_office,
             ]),
             'visionStatement' => Setting::get('vision_statement', ''),
             'targetYear' => Setting::get('target_year', ''),
@@ -84,6 +157,7 @@ class DashboardController extends Controller
                 'vol' => $a->volume_text, 'stage' => $a->evidence_stage, 'note' => $a->note,
             ])),
             'priorityIds' => $actors->where('is_priority', true)->pluck('record_id')->values(),
+            'overview' => $this->overview($actors),
             'referenceLibrary' => $rows(SourceReference::class)->map(fn (SourceReference $r) => [
                 'id' => $r->ref_id, 'cat' => $r->category, 'title' => $r->title, 'url' => $r->url, 'desc' => $r->description,
             ]),
